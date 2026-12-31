@@ -8,12 +8,17 @@ import jade.wrapper.StaleProxyException;
 
 public class SimpleContainer2 {
     public static void main(String[] args) throws StaleProxyException {
-        Runtime runtime=Runtime.instance();
-        ProfileImpl profile=new ProfileImpl();
-        profile.setParameter("host","localhost");
-        AgentContainer container =runtime.createAgentContainer(profile);
-        String password="1234567812345678";
-        AgentController agentClient=container.createNewAgent("server","org.example.aes.agents.AgentServer",new  Object[]{password});
-        agentClient.start();
+        Runtime runtime = Runtime.instance();
+        ProfileImpl profile = new ProfileImpl();
+        profile.setParameter("host", "localhost");
+        AgentContainer container = runtime.createAgentContainer(profile);
+
+        byte[] aesKey = CryptoConfig.requireAesKey();
+        AgentController agentServer = container.createNewAgent(
+            "server",
+            "org.example.aes.agents.AgentServer",
+            new Object[] { aesKey }
+        );
+        agentServer.start();
     }
 }
